@@ -106,7 +106,7 @@ RUN make bindings_python
 
 ##########################################################
 # Solves bugs related to PyQt5
-RUN pip install --ignore-installed --no-deps PyQt5
+RUN pip install --ignore-installed --no-deps PyQt5==5.15.11
 ##########################################################
 
 
