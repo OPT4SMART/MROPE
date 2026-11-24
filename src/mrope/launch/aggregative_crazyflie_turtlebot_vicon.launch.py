@@ -7,7 +7,7 @@ published by Vicon as ``tb0``. Physical obstacles are listed in ``obs``
 trajectory handlers, controller); the safe commands are sent to the drones at
 100 Hz by the radio nodes. Use the GUI to TAKE-OFF, START and LAND:
 
-    ros2 launch crazychoir_aggregative aggregative_crazyflie_turtlebot_vicon.launch.py
+    ros2 launch mrope aggregative_crazyflie_turtlebot_vicon.launch.py
 
 Set ``uris`` (radio channel / address of your Crazyflies; the last digit is
 also used as Vicon id ``cf<id>``) and ``obs`` before running.
@@ -34,7 +34,7 @@ dt_psf = 1/7  # PSF prediction step [s] (= 1/freq_collision, value used for the 
 
 sensing_distance = 0.8  # [m]
 
-package_dir = get_package_share_directory('crazychoir_aggregative')
+package_dir = get_package_share_directory('mrope')
 
 
 def generate_launch_description():
@@ -96,7 +96,7 @@ def generate_launch_description():
     
     arena_size = [4.0, 2.0]  # [max_x, max_y] symmetric and centered in (0,0) [m]
 
-    save_path = "/home/opt4smart/crazychoir_ws/src/crazychoir_aggregative/data/vicon"
+    save_path = "/home/opt4smart/crazychoir_ws/src/mrope/data/vicon"
     # output folder, can be overridden with `save_path:=<folder>`
     for arg in sys.argv:
         if arg.startswith('save_path:='):
@@ -123,8 +123,8 @@ def generate_launch_description():
     
     # neighbors getter
     launch_description.append(Node(
-        package='crazychoir_aggregative', 
-        executable='crazychoir_aggregative_vicon_closest_robot_getter', 
+        package='mrope', 
+        executable='mrope_aggregative_vicon_closest_robot_getter', 
         output='screen', 
         prefix='xterm  -title "closest_getter" -geometry 100x7+1980+0 -hold -e ',
         parameters=[{
@@ -136,8 +136,8 @@ def generate_launch_description():
 
     # ellipse
     launch_description.append(Node(
-        package='crazychoir_aggregative', 
-        executable='crazychoir_aggregative_vicon_ellipse_tb', 
+        package='mrope', 
+        executable='mrope_aggregative_vicon_ellipse_tb', 
         output='screen',
         prefix='xterm  -title "ellipse" -geometry 100x7+1320+0 -hold -e ',
         parameters=[{
@@ -157,7 +157,7 @@ def generate_launch_description():
             }]))
     
     launch_description.append(Node(
-        package='crazychoir_aggregative', executable='crazychoir_aggregative_vicon_controller_tb', output='screen',
+        package='mrope', executable='mrope_aggregative_vicon_controller_tb', output='screen',
         prefix=f'xterm  -title "controller_tb" -geometry 100x7+1980+{int(135*(1))} -hold -e ',# if i == 0 else None,
         namespace=f'tb_target',
         parameters=[{'agent_id': 0}]))
@@ -169,8 +169,8 @@ def generate_launch_description():
         uris_r = [uri for uri in uris if int(uri.split('/')[2]) == r]
         agent_ids_r = [uris.index(uri_r) for uri_r in uris_r]
         radio_launch.append(Node(
-            package='crazychoir_aggregative', 
-            executable='crazychoir_aggregative_vicon_radio', 
+            package='mrope', 
+            executable='mrope_aggregative_vicon_radio', 
             output='screen',
             namespace=f'radio_{r}',
             prefix=f'xterm -title "radio_{r}" -hold -e',
@@ -181,8 +181,8 @@ def generate_launch_description():
                 }]))    
 
     launch_description.append(Node(
-                package='crazychoir_aggregative', 
-                executable='crazychoir_aggregative_gui',
+                package='mrope', 
+                executable='mrope_aggregative_gui',
                 output='screen',
                 parameters=[{
                     'n_agents': N,
@@ -209,8 +209,8 @@ def generate_launch_description():
 
         # guidance
         launch_description.append(Node(
-            package='crazychoir_aggregative',
-            executable='crazychoir_aggregative_vicon_guidance', 
+            package='mrope',
+            executable='mrope_aggregative_vicon_guidance', 
             output='screen',
             prefix=f'xterm  -title "guidance_{i}" -geometry 100x7+1980+{int(135*(i+2))} -hold -e ',# if i == 0 else None,
             namespace=f'agent_{i}',
@@ -234,8 +234,8 @@ def generate_launch_description():
         
         # simple guidance (takeoff and landing)
         launch_description.append(Node(
-            package='crazychoir_aggregative', 
-            executable='crazychoir_aggregative_vicon_simple_guidance', 
+            package='mrope', 
+            executable='mrope_aggregative_vicon_simple_guidance', 
             output='screen',
             namespace=f'agent_{i}',
             parameters=[{
@@ -248,8 +248,8 @@ def generate_launch_description():
 
         # collision avoidance
         launch_description.append(Node(
-            package='crazychoir_aggregative', 
-            executable='crazychoir_aggregative_vicon_collision', 
+            package='mrope', 
+            executable='mrope_aggregative_vicon_collision', 
             prefix=f'xterm  -title "collision_{i}" -geometry 100x7+1320+{int(135*(i+2))} -hold -e ',# if i == 0 else None,
             namespace=f'agent_{i}',
             output='screen',
@@ -278,8 +278,8 @@ def generate_launch_description():
             
         # controller
         launch_description.append(Node(
-            package='crazychoir_aggregative', 
-            executable='crazychoir_aggregative_vicon_controller', 
+            package='mrope', 
+            executable='mrope_aggregative_vicon_controller', 
             prefix=f'xterm  -title "controller_{i}" -geometry 100x7+1980+{int(135*(i+2+N))} -hold -e ',# if i == 0 else None,
             namespace=f'agent_{i}',
             output='screen',
@@ -292,8 +292,8 @@ def generate_launch_description():
 
         # trajectory simple
         launch_description.append(Node(
-            package='crazychoir_aggregative',
-            executable='crazychoir_aggregative_vicon_trajectory', 
+            package='mrope',
+            executable='mrope_aggregative_vicon_trajectory', 
             namespace=f'agent_{i}',
             output='screen',
             parameters=[{     
@@ -304,8 +304,8 @@ def generate_launch_description():
         
         # trajectory PSF
         launch_description.append(Node(
-            package='crazychoir_aggregative',
-            executable='crazychoir_aggregative_vicon_trajectory_ramp', 
+            package='mrope',
+            executable='mrope_aggregative_vicon_trajectory_ramp', 
             prefix=f'xterm  -title "trajectory_ramp_{i}" -geometry 100x7+1320+{int(135*(i+2+N))} -hold -e ',# if i == 0 else None,
             namespace=f'agent_{i}',
             output='screen',

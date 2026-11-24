@@ -1,6 +1,6 @@
 """Virtual experiment (paper Sec. IV-A), part 2/2: distributed obstacle compression.
 
-Starts one ``crazychoir_distributed_ellipse_ellipse`` node per drone. Each drone
+Starts one ``mrope_distributed_ellipse_ellipse`` node per drone. Each drone
 knows only a random subset of the 16 trees and runs the active-constraint
 consensus with its neighbours on the same
 Erdos-Renyi graph (seed 2) used by part 1. Launch it after
@@ -31,7 +31,7 @@ freq_controller = 100 # [Hz]
 
 sensing_distance = 1.0  # [m]
 
-package_dir = get_package_share_directory('crazychoir_aggregative')
+package_dir = get_package_share_directory('mrope')
 
 def generate_launch_description():
 
@@ -42,7 +42,7 @@ def generate_launch_description():
 
     seed = 2
     auto_trigger = True
-    save_path = "/home/opt4smart/crazychoir_ws/src/crazychoir_aggregative/data/vexp_distributed"
+    save_path = "/home/opt4smart/crazychoir_ws/src/mrope/data/vexp_distributed"
     # output folder, can be overridden with `save_path:=<folder>`
     for arg in sys.argv:
         if arg.startswith('save_path:='):
@@ -88,8 +88,8 @@ def generate_launch_description():
 
 
         launch_description.append(Node(
-            package='crazychoir_aggregative',
-            executable='crazychoir_distributed_ellipse_ellipse',
+            package='mrope',
+            executable='mrope_distributed_ellipse_ellipse',
             output='screen',
             namespace=f'agent_{i}',
             prefix=f'xterm -title "ellipse_{i}" -geometry 100x7+1320+{int(135*(i))} -hold -e ',

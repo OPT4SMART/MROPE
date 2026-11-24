@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>crazychoir_aggregative</name>
+  <name>mrope</name>
   <version>1.0.0</version>
   <description>MRoPE: multi-robot safe cooperative strategy via predictive safety filters and ellipse-based constraint compression. Launch files and ROS 2 nodes of the virtual (Webots) and real-world (Crazyflie + Vicon) experiments.</description>
   <maintainer email="info@opt4smart.eu">Alice Rosetti</maintainer>

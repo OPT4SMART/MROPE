@@ -47,7 +47,7 @@ ROS 2 nodes that communicate only with their neighbours.
     ├── choirbot/                ChoiRbot (fork), contains the core MRoPE algorithms
     ├── crazychoir/              CrazyChoir (fork), Crazyflie guidance / control / Webots plugins
     ├── crazychoir_interfaces/   CrazyChoir messages
-    └── crazychoir_aggregative/  MRoPE ROS 2 nodes, launch files and Webots worlds of the experiments
+    └── mrope/                   MRoPE ROS 2 nodes, launch files and Webots worlds of the experiments
 ```
 
 ### Where is what (code ↔ paper)
@@ -57,7 +57,7 @@ ROS 2 nodes that communicate only with their neighbours.
 | Distributed aggregative planner (cost and gradient-tracking update) | `src/choirbot/choirbot/choirbot/optimizer/target_tracking_optimizer.py`, `aggregative_utils.py`; ROS node `src/crazychoir/crazychoir/guidance/aggregative.py` |
 | Safe ellipse (maximum-volume inscribed ellipse problem) | `src/choirbot/choirbot/choirbot/optimizer/ellipse_optimizer.py` |
 | Distributed ellipse consensus (constraint consensus and local propagation) | `src/choirbot/choirbot/choirbot/guidance/max_ellipse.py` |
-| Single obstacle-compression node | `src/crazychoir_aggregative/crazychoir_aggregative/aggregative/ellipse.py` (and `ellipse_huge_forest.py`, `aggregative_vicon/ellipse_tb.py`) |
+| Single obstacle-compression node | `src/mrope/mrope/aggregative/ellipse.py` (and `ellipse_huge_forest.py`, `aggregative_vicon/ellipse_tb.py`) |
 | Local Predictive Safety Filter (MPC problem) | `src/choirbot/choirbot/choirbot/collision/safety_filters/PSF.py`; ROS wrapper `.../collision/double_integrator_ca_PSF.py` |
 | Centralized PSF baseline | `.../safety_filters/PSF_centr.py`, `.../collision/centralized_ca_psf.py` |
 | Linear-constraint (no compression) baseline | `.../safety_filters/PSF_no_ell.py`, `.../collision/no_ell_ca_psf.py` |
@@ -107,11 +107,11 @@ also installs the Vicon DataStream SDK and the Crazyflie Python bindings.
 ## Running the experiments
 
 All parameters of each experiment are defined at the top of the corresponding
-launch file in `src/crazychoir_aggregative/launch/`, and every launch file
+launch file in `src/mrope/launch/`, and every launch file
 starts with a docstring describing it. Experiments start automatically about
 20 s after launch (take-off phase); logged data (positions, references, PSF
 solver times) are saved as `.pkl` files in the `save_path` set in the launch file,
-i.e. under `src/crazychoir_aggregative/data/` or `montecarlo/results/`.
+i.e. under `src/mrope/data/` or `montecarlo/results/`.
 Every launch file accepts `save_path:=<folder>` to change the output folder.
 
 ### Virtual experiment: safe target tracking (Sec. IV-A)
@@ -120,15 +120,15 @@ Five Crazyflies track a TurtleBot 3 through a forest of 16 trees with the
 distributed ellipse consensus. Run the two parts in two terminals of the container:
 
 ```bash
-ros2 launch crazychoir_aggregative distributed_ellipse_part1.launch.py   # Webots, target, planner, PSF, controllers
-ros2 launch crazychoir_aggregative distributed_ellipse_part2.launch.py   # distributed ellipse-consensus nodes
+ros2 launch mrope distributed_ellipse_part1.launch.py   # Webots, target, planner, PSF, controllers
+ros2 launch mrope distributed_ellipse_part2.launch.py   # distributed ellipse-consensus nodes
 ```
 
 ### Constraint compression vs. linear baseline (Sec. IV-A)
 
 ```bash
-ros2 launch crazychoir_aggregative huge_forest_webots.launch.py n_obs:=64          # MRoPE (safe ellipse)
-ros2 launch crazychoir_aggregative huge_forest_webots_no_ell.launch.py n_obs:=64   # one half-space per obstacle
+ros2 launch mrope huge_forest_webots.launch.py n_obs:=64          # MRoPE (safe ellipse)
+ros2 launch mrope huge_forest_webots_no_ell.launch.py n_obs:=64   # one half-space per obstacle
 ```
 
 The paper uses `n_obs` ∈ {4, 16, 32, 64, 128} (default 128).
@@ -155,7 +155,7 @@ with `ros2 launch` (see the docstring of each launch file).
 Four Crazyflie 2.1 and a TurtleBot 3 Burger tracked by a Vicon system:
 
 ```bash
-ros2 launch crazychoir_aggregative aggregative_crazyflie_turtlebot_vicon.launch.py
+ros2 launch mrope aggregative_crazyflie_turtlebot_vicon.launch.py
 ```
 
 Before running, edit in the launch file the radio `uris` of your Crazyflies

@@ -2,10 +2,10 @@ from setuptools import setup
 from glob import glob
 
 
-package_name = 'crazychoir_aggregative'
+package_name = 'mrope'
 
 # Every script <folder>/<file>.py is installed as the executable
-# crazychoir_<folder>_<file> (e.g. crazychoir_aggregative_collision).
+# mrope_<folder>_<file> (e.g. mrope_aggregative_collision).
 scripts = {
     # Single obstacle-compression node: Monte Carlo campaigns and huge-forest scalability test
     'aggregative': [
@@ -52,7 +52,7 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'crazychoir_{0}_{1} = crazychoir_aggregative.{0}.{1}:main'.format(package, file)
+            'mrope_{0}_{1} = mrope.{0}.{1}:main'.format(package, file)
             for package, files in scripts.items() for file in files
         ],
     },

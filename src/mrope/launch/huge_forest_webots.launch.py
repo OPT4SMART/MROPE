@@ -1,17 +1,14 @@
-"""Virtual experiment - multi-robot safe target tracking (paper Sec. IV-A), part 1/2.
+"""Constraint-compression scalability test, MRoPE side (paper Sec. IV-A, PSF solver time vs. number of obstacles).
 
-N = 5 Crazyflies track a TurtleBot 3 Burger through a 4x4 grid of N_O = 16 trees
-in Webots. This file starts Webots, the TurtleBot (target) and, for each drone,
-the aggregative planner, the PSF, the trajectory handlers and the low-level
-controller. The distributed obstacle-compression nodes (one per drone) are
-started by ``distributed_ellipse_part2.launch.py``, which must be launched in
-a second terminal:
+N = 5 Crazyflies follow a target through a random forest of ``n_obs`` obstacles;
+obstacles are compressed in a single safe ellipse by
+``mrope_aggregative_ellipse_huge_forest``. The paper sweeps
+n_obs in {4, 16, 32, 64, 128}:
 
-    ros2 launch crazychoir_aggregative distributed_ellipse_part1.launch.py
-    ros2 launch crazychoir_aggregative distributed_ellipse_part2.launch.py
+    ros2 launch mrope huge_forest_webots.launch.py n_obs:=64
 
-The experiment starts automatically after ~20 s (``auto_trigger``). Logged data
-(positions, references, PSF solver times, obstacles) are saved in ``save_path``.
+PSF solver times are saved in ``<save_path>_<n_obs>``. Compare with
+``huge_forest_webots_no_ell.launch.py`` (linear-constraint baseline).
 """
 import os
 import numpy as np
@@ -28,18 +25,18 @@ from webots_ros2_driver.webots_launcher import WebotsLauncher
 
 from disropt.utils.graph_constructor import binomial_random_graph, ring_graph, metropolis_hastings
 from numpy.polynomial import Polynomial as poly
-
+from scipy.spatial import cKDTree
 
 freq_reference = 4 # [Hz]
-freq_collision = 7 # [Hz] PSF rate (paper: 7 Hz)
+freq_collision = 7 # [Hz]
 freq_plotter = 4 # [Hz]
-freq_ellipse = 4 # [Hz]
+freq_ellipse = 7 # [Hz]
 freq_controller = 100 # [Hz]
-dt_psf = 0.1  # PSF prediction step [s] (paper Sec. IV-A: 0.1 s)
+dt_psf = 0.25  # PSF prediction step [s] (value used for the paper data, same for MRoPE and the linear baseline)
 
-sensing_distance = 1.0  # [m]
+sensing_distance = 2.0  # [m]
 
-package_dir = get_package_share_directory('crazychoir_aggregative')
+package_dir = get_package_share_directory('mrope')
 
 def get_cf_driver(agent_id):
     robot_description = pathlib.Path(os.path.join(package_dir, 'crazyflie_fpqr.urdf')).read_text()
@@ -95,23 +92,7 @@ def save_data(auto_trigger,save_path, obs):
 
     print('###################### DATA SAVED ######################')
 
-def get_tb_driver():
-    robot_description = pathlib.Path(os.path.join(package_dir, 'turtlebot_unicycle.urdf')).read_text()
-
-    turtlebot_driver = Node(
-        package='webots_ros2_driver',
-        executable='driver',
-        namespace=f'tb_target',
-        output='screen',
-        additional_env={
-            'WEBOTS_ROBOT_NAME':f'tb_target',
-            },
-        parameters=[
-            {'robot_description': robot_description},
-        ]
-    )
-
-    return turtlebot_driver
+    return
 
 def generate_webots_world_file(robots, source_filename, target_filename):
     with open(source_filename, 'r') as source_file:
@@ -127,21 +108,20 @@ def generate_webots_world_file(robots, source_filename, target_filename):
                 template = template.replace('$NAME', robot["name"])
                 template = template.replace('$X', str(robot["position"][0]))
                 template = template.replace('$Y', str(robot["position"][1]))
-                try:
-                    template = template.replace('$Z', str(robot["position"][2]))
-                except IndexError:
-                    template = template.replace('$Z', '0.0')
+                template = template.replace('$Z', str(robot["position"][2]))
                 target_file.write(template)
-
 def compute_2D_spline(traj_duration: float = 10.0, traj_samples: int = 100, positions: np.ndarray = None, velocity_borders: np.ndarray = np.zeros((2, 2)), acceleration_borders: np.ndarray = np.zeros((2, 2))):
+    
     if positions is None:
         raise ValueError("Positions must be provided for trajectory computation.")
     
+    # Compute path length and time intervals
     diffs = np.diff(positions, axis=0)
     segment_lengths = np.linalg.norm(diffs, axis=1)
     path_length = np.sum(segment_lengths)
     time_intervals = segment_lengths / path_length * traj_duration
     
+    # Compute time instants and insert midpoints
     time_instants = np.insert(np.cumsum(time_intervals), 0, 0.0)
     time_instants = np.array(time_instants)
     mid_start = 0.5 * (time_instants[0] + time_instants[1])
@@ -151,9 +131,19 @@ def compute_2D_spline(traj_duration: float = 10.0, traj_samples: int = 100, posi
     
     T = np.diff(time_instants)
     
-    coeffs = [compute_spline_coefficients(T, positions[:, i].tolist(), velocity_borders[i].tolist(), acceleration_borders[i].tolist()) for i in range(2)]
+    # Compute spline coefficients for each dimension
+    coeffs = [
+        compute_spline_coefficients(
+            T,
+            positions[:, i].tolist(),
+            velocity_borders[i].tolist(),
+            acceleration_borders[i].tolist()
+        )
+        for i in range(2)
+    ]
     coeffs = np.array(coeffs)
     
+    # Generate target trajectory efficiently
     t = np.linspace(0, traj_duration, traj_samples)
     target = np.empty((0, 2))
     target_velocity = np.empty((0, 2))
@@ -167,12 +157,20 @@ def compute_2D_spline(traj_duration: float = 10.0, traj_samples: int = 100, posi
         target = np.vstack([target, np.column_stack([x, y])])
         target_velocity = np.vstack([target_velocity, np.column_stack([dx, dy])])
 
+    # Compute mean velocity
     mean_velocity = np.mean(np.linalg.norm(target_velocity, axis=1))
     
     return target, mean_velocity
 
 def compute_spline_coefficients(T,q,a,v):
+    """
+    See Chapter §4.4.4 of "Trajectory planning for automatic machines and robots", L.Biagiotti, C. Melchiorri 
+    """
+    # Number of point extended to allow initial and final velociti and acceleration constraints
     N = len(q) + 1
+
+    # Let's define the linear system Aw=c
+    # Compute A
     A = np.zeros((N-1,N-1))
     for i in range(1,N-2):
         A[i,i-1] = T[i]
@@ -185,6 +183,7 @@ def compute_spline_coefficients(T,q,a,v):
     A[-1,-2] = T[-2]
     A[-1,-1] = 2*T[-2]+T[-1]*(3+T[-1]/T[-2])
 
+    # Compute c
     c = np.zeros(N-1)
     for i in range(1,N-2):
         c[i] = (q[i+1]-q[i])/T[i+1] -(q[i]-q[i-1])/T[i]
@@ -194,10 +193,14 @@ def compute_spline_coefficients(T,q,a,v):
     c[-1] = (q[-2]-q[-1])/T[-2] + v[1]*(1+T[N-1]/T[N-2]) - a[1]*(0.5+T[N-1]/T[N-2]/3)*T[N-1]
     c *= 6
 
+    # Solve the linear system finding the accellerations in the intermediate points
     w = (np.linalg.inv(A)@c).tolist()
+
+    # Append initial and final accelerations
     w.insert(0,a[0])
     w.append(a[1])
 
+    # Compute two extra point
     q_extra = [
                 q[0]+T[0]*v[0]+T[0]*T[0]*a[0]/3+T[0]*T[0]/6*w[1],
                 q[-1]-T[-1]*v[1]+T[-1]*T[-1]/3*a[1]+T[-1]*T[-1]/6*w[-2]
@@ -205,6 +208,7 @@ def compute_spline_coefficients(T,q,a,v):
     q.insert(1,q_extra[0])
     q.insert(N-1,q_extra[1])
 
+    # Compute the spline coefficient
     a = np.zeros((N,4))
     for k in range(N):
         a[k,0] = q[k]
@@ -218,128 +222,199 @@ def save_target_vel(save_path, mean_target_vel):
     try:
         os.makedirs(save_path)
     except FileExistsError:
-        pass
+        print('Folder "{}" already exists'.format(save_path))
     except FileNotFoundError:
+        print('Parent folder of "{}" does not exist.'.format(save_path))
         return
+    
     with open(save_path + f'/target_velocity.pkl', 'wb') as output:
         dill.dump(mean_target_vel, output, dill.HIGHEST_PROTOCOL)
+        print(f'Target mean velocity: {mean_target_vel:.4f} m/s')
+        print('###################### DATA SAVED ######################')
+
+def maximize(c,obs,r_obs,dim=2):
+        BB = cp.Variable((dim,dim), symmetric=True)
+        n_obs = obs.shape[0]
+        a = np.zeros((n_obs,dim))
+        b = np.zeros((n_obs,1))
+        atc = np.zeros((n_obs,1))
+        for i in range(n_obs):
+            a[i] = (obs[i,:2]-c)/np.linalg.norm(obs[i,:2]-c)
+            b[i] = (obs[i,:2] - r_obs*a[i]).T@a[i]
+            atc[i] = a[i].T@c
+        constraints = [BB >> 0]
+        constraints += [cp.norm(BB@a[i]) + atc[i] <= b[i] for i in range(n_obs)]
+        objective = cp.Maximize(cp.log_det(BB))
+        # Define the problem
+        problem = cp.Problem(objective, constraints)
+
+        # Solve the problem
+        problem.solve()
+        if problem.status != cp.OPTIMAL:
+            print('The problem is not optimal')
+        else:
+            return np.linalg.inv(BB.value@BB.value)
 
 def generate_launch_description():
 
     N = 5
-    Horizon = 35  # PSF prediction horizon T (paper: 35)
+    Horizon = 35
     r_obs = 0.15
     r_ag = 0.1
+    seed = 3   
+    save_path = '/home/opt4smart/crazychoir_ws/src/mrope/data/obstacles'
 
-    seed = 2
-    auto_trigger = True
-    save_path = "/home/opt4smart/crazychoir_ws/src/crazychoir_aggregative/data/vexp_distributed"
-    # output folder, can be overridden with `save_path:=<folder>`
-    for arg in sys.argv:
-        if arg.startswith('save_path:='):
-            save_path = arg.split(':=')[1]
-    u_dim = 2
-    x_dim = 4
+    gamma_ell = 1
+    gamma_cell = 1
 
-    target_traj_duration = 140
-    arena_size = [10.0, 10.0]  
 
     max_iter = 10000000
     stepsize = 1e-3
     dist_des = 0.4
     k_target = 40.0
     k_dist = 1.0
-    k_feedback = 10.0
+    k_feedback = 0.3
+
+    duration = 50.0  # seconds
+
 
     umin = -1.5
     umax = 1.5
     vmin = -1.5
     vmax = 1.5
-    Kp = 0.4
-    Kd = 1.5
+    Kp = 0.5
+    Kd = 1.0
     Ki = 0.01
-    gamma_slack =  6e2  
-    gamma_u =     0.01  
-    gamma_udes =    20  
+    gamma_slack =  4e2  # gamma_1*eps_j^t          \forall j \in N, t \in T  (lower = more conservative inter-agent collision avoidance)
+    gamma_u =     0.01  # gamma_2 ||u^t||**2       \forall t \in T
+    gamma_udes =    30 # gamma_3*||u^0 - udes||^2
 
-    Adj = binomial_random_graph(N, p=0.5, seed=seed)
-    W = metropolis_hastings(Adj)
 
-    trees_area = [3.0,3.0]  
-    n_obs = 16
-    obs = []
-    rows = int(n_obs ** 0.5)  
-    cols = rows
-    start_x = -trees_area[0] + r_obs
-    start_y = -trees_area[1] + r_obs
-    dx = 2* (trees_area[0] - r_obs) / (rows - 1)
-    dy = 2* (trees_area[1] - r_obs) / (cols - 1)
+    u_dim = 2
+    x_dim = 4
+
+    auto_trigger = True
+    ll = 1.4
+    n_obs = 128
+    # number of obstacles and output folder, can be overridden with `n_obs:=<value>` (paper: 4, 16, 32, 64, 128)
+    # and `save_path:=<folder>` (the suffix _<n_obs> is appended)
+    for arg in sys.argv:
+        if arg.startswith('n_obs:='):
+            n_obs = int(arg.split(':=')[1])
+        if arg.startswith('save_path:='):
+            save_path = arg.split(':=')[1]
+    save_path = save_path + f'_{n_obs}'
+    grid_bounds = (-10, 10)
     
-    for i in range(rows):
-        for j in range(cols):
-            if len(obs) < n_obs:
-                x = (start_x + i * dx)
-                y = (start_y + j * dy)
-                obs.append([x, y, 0.0])
 
+    np.random.seed(seed)
+    # Generate random obstacle positions
+
+    # Initial position of the target
     points = [
-        [0.0, -trees_area[1]*1.8],
-        [0.0, -trees_area[1]/3*2],
-        [-trees_area[0]/3*2, -trees_area[1]/3*2],
-        [-trees_area[0]/3*2, trees_area[1]/3*2],
-        [trees_area[0]/3*2, trees_area[1]/3*2],
-        [trees_area[0]/3*2, trees_area[1]*1.3],
+        [4*ll, -7*ll],
+        [4*ll, -6*ll],
+        [4*ll, -4*ll],
+        [4*ll, -2*ll],
+        [4*ll, 0.0],
+        [2*ll, 0.0],
+        [2*ll, 2*ll],
+        [0.0, 2*ll],
+        [0.0, 4*ll],
+        [-2*ll, 4*ll],
+        [-4*ll, 4*ll],
+        [-6*ll, 4*ll],
     ]
-
+    target_traj_duration = 80
     n_inter_points = 4
     new_points = []
     for i in range(len(points) - 1):
         segment = np.linspace(points[i], points[i + 1], n_inter_points, endpoint=False)
         new_points.extend(segment.tolist())
-    new_points.append(points[-1])
+    new_points.append(points[-1])  # Add the last point
     points = np.array(new_points)
 
     target_trajectory, mean_velocity = compute_2D_spline(target_traj_duration, int(target_traj_duration*freq_ellipse), points) 
     target_position = target_trajectory[0].tolist() + [0.0]  
-
     save_target_vel(save_path, mean_velocity)
 
+    trajectory = points
+    trajectory_tree = cKDTree(trajectory)
+
+    # Updated exclusion radius
+    exclusion_radius = 2 * ll + r_obs
+
+    # Generate obstacles
+    obstacles = []
+    max_trials = 20000  # Just in case
+
+    trials = 0
+    while len(obstacles) < n_obs and trials < max_trials:
+        x = np.random.uniform(*grid_bounds)
+        y = np.random.uniform(*grid_bounds)
+        point = np.array([x, y])
+
+        # Check distance from trajectory
+        dist, _ = trajectory_tree.query(point)
+        if dist >= exclusion_radius:
+            obstacles.append(point)
+        
+        trials += 1
+
+    obstacles = np.array(obstacles)
+    obs = np.zeros((n_obs, 3))
+    obs[:,0] = obstacles[:,0]
+    obs[:,1] = obstacles[:,1]
+
+    MM = maximize(target_position[:2], obs, r_obs, u_dim)
+    # generate communication graph (this function also sets the seed)
+    Adj = binomial_random_graph(N, p=0.5, seed=seed)
+    W = metropolis_hastings(Adj)
+
+    # place robots in circle of radius 1m centrered in the target
     P = np.zeros((N, 3))
     P[:,0] = np.cos(np.linspace(0, 2*np.pi, N, endpoint=False)) * 1.0 + target_position[0]
     P[:,1] = np.sin(np.linspace(0, 2*np.pi, N, endpoint=False)) * 1.0 + target_position[1]
+    
     
     robots = [{
             'name': f'agent_{i}',
             'type': 'crazyflie', 
             'position': P[i, :].tolist(), 
         } for i in range(N) ]
-    
-    obs_vis = np.array(obs).reshape((n_obs, 3))
+
     robots += [{
             'name': f'obs_{i}',
-            'type': 'cypress', 
-            'position': obs_vis[i, :].tolist(),
+            'type': 'obstacle', 
+            'position': obs[i, :].tolist(), 
         } for i in range(n_obs) ]
     
-    robots += [{
-        'name': 'tb_target',
-        'type': 'turtlebot',
-        'position': target_position,
-    }]
-
+    
+    robots +=[{
+            'name': 'target',
+            'type': 'target',
+            'position': target_position,
+        }]
+    
+    
+    # initialize launch description
     launch_description = []
 
-    source_filename = os.path.join(package_dir, 'worlds', 'empty_virtual_experiment.wbt')
+    # Launch control Panel
+
+            
+    source_filename = os.path.join(package_dir, 'worlds', 'empty_world_PSF.wbt')
     target_filename = os.path.join(package_dir, 'worlds', 'aggregative.wbt')
     generate_webots_world_file(robots, source_filename, target_filename)            
     webots = WebotsLauncher(world=os.path.join(package_dir, 'worlds', 'aggregative.wbt'))
     launch_description.append(webots)
 
+    obs = obs.flatten().tolist()
     save_data(auto_trigger, save_path, obs)
-
+    # neighbors getter
     launch_description.append(Node(
-        package='crazychoir_aggregative', 
-        executable='crazychoir_distributed_ellipse_closest_robot_getter', 
+        package='mrope', 
+        executable='mrope_aggregative_closest_robot_getter', 
         output='screen', 
         parameters=[{
             'n_agents': N, 
@@ -347,40 +422,38 @@ def generate_launch_description():
             'sensing_distance': sensing_distance,
             }]))
 
+    # ellipse
     launch_description.append(Node(
-        package='crazychoir_aggregative', 
-        executable='crazychoir_distributed_ellipse_guidance_tb',
-        name='target_generator',
+        package='mrope', 
+        executable='mrope_aggregative_ellipse_huge_forest', 
         output='screen',
-        prefix='xterm  -title "target_generator" -geometry 140x10+1980 -hold -e ',
         parameters=[{
+            'obs': obs,               
+            'r_obs': r_obs,
+            'r_ag': r_ag,
             'T_hor': Horizon,
             'frequency': freq_ellipse,
+            'n_obs': n_obs,
             'dim': u_dim,
+            'initial_position': target_position, 
             'auto_trigger': auto_trigger,
-            'traj_duration': target_traj_duration,
+            'target_traj_duration': duration,
+            'save_path': save_path,
+            'gamma1': gamma_ell,
+            'gamma2': gamma_cell,
             'target_trajectory': target_trajectory.flatten().tolist(),
-            }]))
-    
-    launch_description.append(Node(
-        package='crazychoir_aggregative', executable='crazychoir_distributed_ellipse_controller_tb_virtual_experiment', output='screen',
-        namespace=f'tb_target',
-        parameters=[{'agent_id': 0}]))
+            }]))  
 
-    launch_description.append(get_tb_driver())
-
-    obs_2d = [o[:2] for o in obs]
-
-    obs_chunks = np.array_split(np.random.permutation(obs_2d), N)
-
+    launch_description.append(get_target_driver())
+    # add executables for each robot
     for i in range(N):
 
         in_neighbors  = np.nonzero(Adj[:, i])[0].tolist()
         out_neighbors = np.nonzero(Adj[i, :])[0].tolist()
         weights = W[i,:].tolist()
         initial_position = P[i, :].tolist()
-        flat_chunk = obs_chunks[i].flatten().tolist()
 
+        # webots exec
         launch_description.append(get_cf_driver(i))
         launch_description.append(Node(
             package='robot_state_publisher',
@@ -392,10 +465,10 @@ def generate_launch_description():
                 'robot_description': '<robot name=""><link name=""/></robot>',
                 }]))
 
-        # Aggregative Guidance
+        # guidance
         launch_description.append(Node(
-            package='crazychoir_aggregative',
-            executable='crazychoir_distributed_ellipse_guidance', 
+            package='mrope',
+            executable='mrope_aggregative_guidance', 
             output='screen',
             namespace=f'agent_{i}',
             parameters=[{
@@ -416,11 +489,11 @@ def generate_launch_description():
                 'k_dist': k_dist,
                 'k_feedback': k_feedback,
                 }]))
-
         
+        # simple guidance (takeoff and landing)
         launch_description.append(Node(
-            package='crazychoir_aggregative', 
-            executable='crazychoir_distributed_ellipse_simple_guidance', 
+            package='mrope', 
+            executable='mrope_aggregative_simple_guidance', 
             output='screen',
             namespace=f'agent_{i}',
             parameters=[{
@@ -430,13 +503,12 @@ def generate_launch_description():
                 'auto_trigger': auto_trigger,
                 }]))
 
-        # Collision avoidance
+        # collision avoidance
         launch_description.append(Node(
-            package='crazychoir_aggregative', 
-            executable='crazychoir_distributed_ellipse_collision', 
+            package='mrope', 
+            executable='mrope_aggregative_collision', 
             namespace=f'agent_{i}',
             output='screen',
-            prefix=f'xterm  -title "collision_{i}" -geometry 160x7+1980+{int(135*(i+1))} -hold -e ',
             parameters=[{
                 'freq': freq_collision,                                             
                 'agent_id': i,
@@ -458,11 +530,11 @@ def generate_launch_description():
                 'gamma_2': gamma_u,
                 'gamma_3': gamma_udes,
                 }]))
-
-        # Controller
+            
+        # controller
         launch_description.append(Node(
-            package='crazychoir_aggregative', 
-            executable='crazychoir_distributed_ellipse_controller', 
+            package='mrope', 
+            executable='mrope_aggregative_controller', 
             namespace=f'agent_{i}',
             output='screen',
             parameters=[{
@@ -471,10 +543,10 @@ def generate_launch_description():
                 'N': N,
                 }]))  
 
-        # Trajectory
+        # trajectory simple
         launch_description.append(Node(
-            package='crazychoir_aggregative',
-            executable='crazychoir_distributed_ellipse_trajectory', 
+            package='mrope',
+            executable='mrope_aggregative_trajectory', 
             namespace=f'agent_{i}',
             output='screen',
             parameters=[{     
@@ -482,10 +554,10 @@ def generate_launch_description():
                 'agent_id': i, 
                 }]))
         
-        # Trajectory PSF
+        # trajectory PSF
         launch_description.append(Node(
-            package='crazychoir_aggregative',
-            executable='crazychoir_distributed_ellipse_trajectory_ramp', 
+            package='mrope',
+            executable='mrope_aggregative_trajectory_ramp', 
             namespace=f'agent_{i}',
             output='screen',
             parameters=[{     

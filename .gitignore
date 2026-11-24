@@ -17,11 +17,11 @@ src/webots_ros2/
 src/ros2-vicon-receiver/
 
 # Webots world generated at launch time
-src/crazychoir_aggregative/worlds/aggregative.wbt
-src/crazychoir_aggregative/worlds/.*.wbproj
+src/mrope/worlds/aggregative.wbt
+src/mrope/worlds/.*.wbproj
 
 # experiment outputs
-src/crazychoir_aggregative/data/
+src/mrope/data/
 montecarlo/results/
 montecarlo/centralized/
 

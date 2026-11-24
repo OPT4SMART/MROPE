@@ -4,7 +4,7 @@ Same scenario, seed and tuning as ``huge_forest_webots.launch.py``, but the PSF
 (:class:`PredictiveSafetyFilterNoEll`) models each obstacle as a separate
 half-space at every prediction step, so its size grows with ``n_obs``:
 
-    ros2 launch crazychoir_aggregative huge_forest_webots_no_ell.launch.py n_obs:=64
+    ros2 launch mrope huge_forest_webots_no_ell.launch.py n_obs:=64
 
 PSF solver times are saved in ``<save_path>_<n_obs>``.
 """
@@ -37,7 +37,7 @@ dt_psf = 0.25  # PSF prediction step [s] (value used for the paper data, same fo
 
 sensing_distance = 2.0  # [m]
 
-package_dir = get_package_share_directory('crazychoir_aggregative')
+package_dir = get_package_share_directory('mrope')
 
 def get_cf_driver(agent_id):
     robot_description = pathlib.Path(os.path.join(package_dir, 'crazyflie_fpqr.urdf')).read_text()
@@ -329,7 +329,7 @@ def generate_launch_description():
     r_obs = 0.15
     r_ag = 0.1
     seed = 3
-    save_path ='/home/opt4smart/crazychoir_ws/src/crazychoir_aggregative/data/obstacles_noell'
+    save_path ='/home/opt4smart/crazychoir_ws/src/mrope/data/obstacles_noell'
 
     # ================================================================
     # AGGREGATIVE OPTIMIZATION PARAMETERS
@@ -588,8 +588,8 @@ def generate_launch_description():
     # ================================================================
 
     launch_description.append(Node(
-        package='crazychoir_aggregative', 
-        executable='crazychoir_aggregative_closest_robot_getter', 
+        package='mrope', 
+        executable='mrope_aggregative_closest_robot_getter', 
         output='screen', 
         parameters=[{
             'n_agents': N, 
@@ -601,8 +601,8 @@ def generate_launch_description():
     # TARGET MP
     # ================================================================
     launch_description.append(Node(
-        package='crazychoir_aggregative',
-        executable='crazychoir_aggregative_no_ellipse_huge_forest',
+        package='mrope',
+        executable='mrope_aggregative_no_ellipse_huge_forest',
         output='screen',
         parameters=[{
             'frequency': freq_collision,
@@ -665,8 +665,8 @@ def generate_launch_description():
 
         launch_description.append(
             Node(
-                package='crazychoir_aggregative',
-                executable=('crazychoir_aggregative_guidance_no_ell'),
+                package='mrope',
+                executable=('mrope_aggregative_guidance_no_ell'),
                 output='screen',
                 prefix='xterm  -title "guidance_{}" -geometry 140x5+1980+{} -hold -e '.format(i,int(130*i)),# if i == 0 else None,
                 namespace=f'agent_{i}',
@@ -697,8 +697,8 @@ def generate_launch_description():
 
         launch_description.append(
             Node(
-                package='crazychoir_aggregative',
-                executable=('crazychoir_aggregative_simple_guidance'),
+                package='mrope',
+                executable=('mrope_aggregative_simple_guidance'),
                 output='screen',
                 namespace=f'agent_{i}',
                 parameters=[{
@@ -716,8 +716,8 @@ def generate_launch_description():
 
         launch_description.append(
             Node(
-                package='crazychoir_aggregative',
-                executable=('crazychoir_aggregative_collision_no_ell'),
+                package='mrope',
+                executable=('mrope_aggregative_collision_no_ell'),
                 namespace=f'agent_{i}',
                 output='screen',
                 parameters=[{
@@ -753,8 +753,8 @@ def generate_launch_description():
 
         launch_description.append(
             Node(
-                package='crazychoir_aggregative',
-                executable='crazychoir_aggregative_controller',
+                package='mrope',
+                executable='mrope_aggregative_controller',
                 namespace=f'agent_{i}',
                 output='screen',
                 parameters=[{
@@ -771,8 +771,8 @@ def generate_launch_description():
 
         launch_description.append(
             Node(
-                package='crazychoir_aggregative',
-                executable='crazychoir_aggregative_trajectory',
+                package='mrope',
+                executable='mrope_aggregative_trajectory',
                 namespace=f'agent_{i}',
                 output='screen',
                 parameters=[{
@@ -788,8 +788,8 @@ def generate_launch_description():
 
         launch_description.append(
             Node(
-                package='crazychoir_aggregative',
-                executable='crazychoir_aggregative_trajectory_ramp',
+                package='mrope',
+                executable='mrope_aggregative_trajectory_ramp',
                 namespace=f'agent_{i}',
                 output='screen',
                 parameters=[{

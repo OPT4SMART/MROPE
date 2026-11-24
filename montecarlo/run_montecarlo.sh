@@ -58,7 +58,7 @@ for ((i=FIRST; i<=LAST; i++)); do
       for n_robots in 8 6 4; do
         echo "[$CAMPAIGN] trial $i/$LAST | N=$n_robots | seed=$i"
         run_in_container $(( (duration + 30) * 12 / 10 )) \
-          "ros2 launch crazychoir_aggregative $LAUNCH N:=$n_robots duration:=$duration auto_trigger:=1 seed:=$i max_iter:=$MAX_ITER save_path:=$RESULTS/n_robots_$n_robots/$i"
+          "ros2 launch mrope $LAUNCH N:=$n_robots duration:=$duration auto_trigger:=1 seed:=$i max_iter:=$MAX_ITER save_path:=$RESULTS/n_robots_$n_robots/$i"
       done
       ;;
     target_vel)
@@ -66,14 +66,14 @@ for ((i=FIRST; i<=LAST; i++)); do
       for duration in 35 45 55 75 100 125 150 200; do
         echo "[$CAMPAIGN] trial $i/$LAST | duration=$duration s | seed=$seed"
         run_in_container $(( (duration + 50) * 12 / 10 )) \
-          "ros2 launch crazychoir_aggregative montecarlo_vel.launch.py duration:=$duration auto_trigger:=1 seed:=$seed max_iter:=$MAX_ITER save_path:=$RESULTS/dur_$duration/$i"
+          "ros2 launch mrope montecarlo_vel.launch.py duration:=$duration auto_trigger:=1 seed:=$seed max_iter:=$MAX_ITER save_path:=$RESULTS/dur_$duration/$i"
       done
       ;;
     consensus)
       duration=90
       echo "[$CAMPAIGN] trial $i/$LAST | seed=$i"
       run_in_container $(( (duration + 30) * 12 / 10 )) \
-        "ros2 launch crazychoir_aggregative distributed_ellipse_montecarlo.launch.py N:=5 seed:=$i duration:=$duration save_path:=$RESULTS/$i"
+        "ros2 launch mrope distributed_ellipse_montecarlo.launch.py N:=5 seed:=$i duration:=$duration save_path:=$RESULTS/$i"
       ;;
   esac
 done

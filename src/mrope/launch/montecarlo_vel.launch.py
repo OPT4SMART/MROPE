@@ -1,13 +1,13 @@
-"""Monte Carlo campaign vs. number of drones, centralized PSF baseline (paper Sec. IV-B).
+"""Monte Carlo campaign vs. target velocity (paper Sec. IV-B, success rate).
 
-Same scenarios as ``montecarlo_n_robots.launch.py`` (same seeds), but all
-inter-agent constraints are enforced by a single centralized PSF node
-(``crazychoir_centralized_filter_collision``). Driven by
-``./montecarlo/run_montecarlo.sh centralized``:
+N = 5 drones; the target travels the same A*-generated path in ``duration``
+seconds, so a shorter duration means a faster target (the mean velocity is
+saved in ``target_velocity.pkl``). Driven by ``./montecarlo/run_montecarlo.sh target_vel``
+with 50 trials per duration:
 
-    ros2 launch crazychoir_aggregative centralized_montecarlo_n_robots.launch.py N:=6 duration:=300 auto_trigger:=1 seed:=3 save_path:=/tmp/mc_centr/n6/3
+    ros2 launch mrope montecarlo_vel.launch.py duration:=75 auto_trigger:=1 seed:=200 save_path:=/tmp/mc_vel/d75/0
 
-Arguments (``name:=value``): N, duration [s], seed, auto_trigger, max_iter, save_path.
+Arguments (``name:=value``): duration [s], seed, auto_trigger, max_iter, save_path.
 """
 import os
 import numpy as np
@@ -32,9 +32,9 @@ freq_ellipse = 7 # [Hz]
 freq_controller = 100 # [Hz]
 dt_psf = 1/7  # PSF prediction step [s] (= 1/freq_collision, value used for the paper data)
 
-sensing_distance = 1.0  # [m]
+sensing_distance = 2.0  # [m]
 
-package_dir = get_package_share_directory('crazychoir_aggregative')
+package_dir = get_package_share_directory('mrope')
 
 def get_cf_driver(agent_id):
     robot_description = pathlib.Path(os.path.join(package_dir, 'crazyflie_fpqr.urdf')).read_text()
@@ -133,13 +133,13 @@ def maximize(c,obs,r_obs,dim=2):
             return np.linalg.inv(BB.value@BB.value)
 def generate_launch_description():
 
-    N = 10
+    N = 5
     Horizon = 35
     r_obs = 0.15
     r_ag = 0.1
     n_obs = 16
     seed = 3   
-    save_path = '/home/opt4smart/crazychoir_ws/montecarlo/centralized/results/n_robots/'
+    save_path = '/home/opt4smart/crazychoir_ws/montecarlo/results/target_vel/'
 
     gamma_ell = 1
     gamma_cell = 1
@@ -147,12 +147,12 @@ def generate_launch_description():
 
     max_iter = 10000000
     stepsize = 1e-3
-    dist_des = 0.2
+    dist_des = 0.4
     k_target = 40.0
     k_dist = 1.0
-    k_feedback = 10.0
+    k_feedback = 0.3
 
-    duration = 300.0  # seconds
+    duration = 50.0  # seconds
 
 
     umin = -1.5
@@ -191,8 +191,6 @@ def generate_launch_description():
         ])
     
     for arg in sys.argv:
-        if arg.startswith("N:="):
-            N = int(arg.split(":=")[1])
         if arg.startswith("duration:="):
             duration = int(arg.split(":=")[1])
         if arg.startswith("seed:="):
@@ -218,7 +216,7 @@ def generate_launch_description():
     length = 7.5
     target_position = np.array([0.0, -length, 1.0])
     ax = np.random.randint(0, 4)
-    p = 13 * np.random.random() - length
+    p = np.random.randint(-1,1)*ll*2
     options = [
         [length, p],
         [p,  length],
@@ -297,11 +295,21 @@ def generate_launch_description():
     obs = obs.flatten().tolist()
     save_data(auto_trigger, save_path, obs)
     target_position = target_position.flatten().tolist()
+    # neighbors getter
+    launch_description.append(Node(
+        package='mrope', 
+        executable='mrope_aggregative_closest_robot_getter', 
+        output='screen', 
+        parameters=[{
+            'n_agents': N, 
+            'freq': freq_collision,
+            'sensing_distance': sensing_distance,
+            }]))
 
     # ellipse
     launch_description.append(Node(
-        package='crazychoir_aggregative', 
-        executable='crazychoir_centralized_filter_ellipse', 
+        package='mrope', 
+        executable='mrope_aggregative_ellipse', 
         output='screen',
         parameters=[{
             'obs': obs,               
@@ -318,32 +326,6 @@ def generate_launch_description():
             'gamma1': gamma_ell,
             'gamma2': gamma_cell
             }]))  
-    # collision avoidance
-    launch_description.append(Node(
-        package='crazychoir_aggregative', 
-        executable='crazychoir_centralized_filter_collision', 
-        output='screen',
-        parameters=[{
-            'freq': freq_collision,                                             
-            'agent_id': i,
-            'num_agents': N,
-            'r_ag': r_ag,
-            'u_max': umax,
-            'u_min': umin,
-            'v_max': vmax,
-            'v_min': vmin,
-            'Horizon': Horizon,
-            'dt': dt_psf,
-            'u_dim': u_dim,
-            'x_dim': x_dim,
-            'Kp': Kp,
-            'Kd': Kd,
-            'Ki': Ki,
-            'save_path': save_path,
-            'gamma_1': gamma_slack,
-            'gamma_2': gamma_u,
-            'gamma_3': gamma_udes,
-            }]))
 
     launch_description.append(get_target_driver())
     # add executables for each robot
@@ -368,8 +350,8 @@ def generate_launch_description():
 
         # guidance
         launch_description.append(Node(
-            package='crazychoir_aggregative',
-            executable='crazychoir_centralized_filter_guidance', 
+            package='mrope',
+            executable='mrope_aggregative_guidance', 
             output='screen',
             namespace=f'agent_{i}',
             parameters=[{
@@ -393,8 +375,8 @@ def generate_launch_description():
         
         # simple guidance (takeoff and landing)
         launch_description.append(Node(
-            package='crazychoir_aggregative', 
-            executable='crazychoir_centralized_filter_simple_guidance', 
+            package='mrope', 
+            executable='mrope_aggregative_simple_guidance', 
             output='screen',
             namespace=f'agent_{i}',
             parameters=[{
@@ -404,11 +386,38 @@ def generate_launch_description():
                 'auto_trigger': auto_trigger,
                 }]))
 
+        # collision avoidance
+        launch_description.append(Node(
+            package='mrope', 
+            executable='mrope_aggregative_collision', 
+            namespace=f'agent_{i}',
+            output='screen',
+            parameters=[{
+                'freq': freq_collision,                                             
+                'agent_id': i,
+                'num_agents': N,
+                'r_ag': r_ag,
+                'u_max': umax,
+                'u_min': umin,
+                'v_max': vmax,
+                'v_min': vmin,
+                'Horizon': Horizon,
+                'dt': dt_psf,
+                'u_dim': u_dim,
+                'x_dim': x_dim,
+                'Kp': Kp,
+                'Kd': Kd,
+                'Ki': Ki,
+                'save_path': save_path,
+                'gamma_1': gamma_slack,
+                'gamma_2': gamma_u,
+                'gamma_3': gamma_udes,
+                }]))
             
         # controller
         launch_description.append(Node(
-            package='crazychoir_aggregative', 
-            executable='crazychoir_centralized_filter_controller', 
+            package='mrope', 
+            executable='mrope_aggregative_controller', 
             namespace=f'agent_{i}',
             output='screen',
             parameters=[{
@@ -419,8 +428,8 @@ def generate_launch_description():
 
         # trajectory simple
         launch_description.append(Node(
-            package='crazychoir_aggregative',
-            executable='crazychoir_centralized_filter_trajectory', 
+            package='mrope',
+            executable='mrope_aggregative_trajectory', 
             namespace=f'agent_{i}',
             output='screen',
             parameters=[{     
@@ -430,8 +439,8 @@ def generate_launch_description():
         
         # trajectory PSF
         launch_description.append(Node(
-            package='crazychoir_aggregative',
-            executable='crazychoir_centralized_filter_trajectory_ramp', 
+            package='mrope',
+            executable='mrope_aggregative_trajectory_ramp', 
             namespace=f'agent_{i}',
             output='screen',
             parameters=[{     

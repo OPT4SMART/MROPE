@@ -6,7 +6,7 @@ communication graph. The random seed of each trial is its run index. Every
 agent appends, for each time step, the number of consensus iterations and the
 Phase-1 time to ``<save_path>/consensus_metrics_agent_<i>.csv``.
 
-    ros2 launch crazychoir_aggregative distributed_ellipse_montecarlo.launch.py seed:=0 save_path:=/tmp/consensus/0
+    ros2 launch mrope distributed_ellipse_montecarlo.launch.py seed:=0 save_path:=/tmp/consensus/0
 
 Arguments: N (default 5), seed, duration [s], auto_trigger, max_iter, save_path.
 The 50 runs of the paper are obtained with seed:=0..49 (``./montecarlo/run_montecarlo.sh consensus``).
@@ -211,8 +211,8 @@ def launch_setup(context, *args, **kwargs):
 
     # Nodo Target
     launch_description_nodes.append(Node(
-        package='crazychoir_aggregative', 
-        executable='crazychoir_distributed_ellipse_guidance_target',
+        package='mrope', 
+        executable='mrope_distributed_ellipse_guidance_target',
         name='target_generator',
         output='screen',
         # Remove the xterm prefix to run everything headless inside Docker
@@ -239,8 +239,8 @@ def launch_setup(context, *args, **kwargs):
         flat_chunk = obs_chunks[i].flatten().tolist()
 
         launch_description_nodes.append(Node(
-            package='crazychoir_aggregative',
-            executable='crazychoir_distributed_ellipse_ellipse',
+            package='mrope',
+            executable='mrope_distributed_ellipse_ellipse',
             output='screen',
             namespace=f'agent_{i}',
             # Remove the prefix to avoid one xterm per drone during the Monte Carlo
