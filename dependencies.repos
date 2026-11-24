@@ -1,0 +1,12 @@
+# Third-party ROS 2 packages, imported in src/ with:
+#   vcs import --recursive src < dependencies.repos
+repositories:
+  webots_ros2:
+    type: git
+    url: https://github.com/cyberbotics/webots_ros2.git
+    version: 1.2.3
+  ros2-vicon-receiver:
+    type: git
+    url: https://github.com/OPT4SMART/ros2-vicon-receiver.git
+    # last version publishing vicon_receiver/msg/Position, used by ChoiRbot's 'vicon' pose handler
+    version: fd9f13e

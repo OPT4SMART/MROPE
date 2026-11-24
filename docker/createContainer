@@ -1,0 +1,30 @@
+#!/bin/bash
+# Create the development container.
+# Usage: ./docker/createContainer <container_name> <image_name:tag>
+#
+# The repository root (i.e. the ROS 2 workspace) is mounted in the container
+# as /home/opt4smart/crazychoir_ws, so builds and logged data are shared with the host.
+
+CONTAINER_NAME=$1
+IMAGE_NAME=$2
+DEV_NAME=opt4smart
+WS_NAME=crazychoir_ws
+WS_HOST=$(cd "$(dirname "$0")/.." && pwd)
+
+if [ -z "$CONTAINER_NAME" ] || [ -z "$IMAGE_NAME" ]; then
+  echo "Usage: $0 <container_name> <image_name:tag>"
+  exit 1
+fi
+
+# Allow the container to open windows on the host X server (Webots, xterm, GUI)
+xhost +
+
+docker run -it \
+  --privileged \
+  --gpus=all \
+  --network=host \
+  --env="DISPLAY" \
+  --volume="/tmp/.X11-unix:/tmp/.X11-unix:rw" \
+  --volume="$WS_HOST:/home/$DEV_NAME/$WS_NAME" \
+  --name "$CONTAINER_NAME" \
+  "$IMAGE_NAME"
