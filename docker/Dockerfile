@@ -136,16 +136,6 @@ RUN usermod -a -G plugdev ${DEV_NAME}
 
 USER ${DEV_NAME}
 
-
-##########################################################
-# Install qpSWIFT
-WORKDIR /home/${DEV_NAME}/
-RUN git clone https://github.com/qpSWIFT/qpSWIFT && \
-    cd /home/${DEV_NAME}/qpSWIFT/python && \
-    sudo python3 setup.py install 
-RUN sudo rm -rf /home/${DEV_NAME}/qpSWIFT
-##########################################################
-
 WORKDIR /home/${DEV_NAME}/${WS_NAME}
 
 
