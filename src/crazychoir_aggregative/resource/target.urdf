@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<robot name="Target">
+    <webots>
+        <plugin type="crazychoir.webots_plugin.TargetCtrl" />
+    </webots>
+</robot>
+

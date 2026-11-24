@@ -1,0 +1,17 @@
+#VRML_SIM R2022a utf8
+WorldInfo {
+  basicTimeStep 9.5
+}
+Viewpoint {
+  orientation -0.5773502691896257 0.5773502691896257 0.5773502691896257 2.0944
+  position 0 0 10
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+Floor {
+  size 20 20
+  appearance DryMud {
+  }
+}

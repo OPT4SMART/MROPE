@@ -1,0 +1,20 @@
+#VRML_SIM R2022a utf8
+WorldInfo {
+  basicTimeStep 9.5
+}
+Viewpoint {
+  orientation -0.0800379 0.08247845 0.9933737 1.5474454
+  position -0.07313362 -11.353468 1.4325644
+  follow "tb_target"
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+  castShadows FALSE
+}
+Floor {
+  size 20 20
+  appearance Grass {
+    type "mossy"
+  }
+}

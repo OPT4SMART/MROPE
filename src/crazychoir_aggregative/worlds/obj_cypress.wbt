@@ -1,0 +1,10 @@
+Solid {
+  name "$NAME"
+  translation $X $Y $Z
+  scale 0.5 0.5 0.5
+  children [
+    Cypress {
+      enableBoundingObject FALSE
+    }
+  ]
+}

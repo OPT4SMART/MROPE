@@ -1,0 +1,25 @@
+Robot {
+  name "$NAME"
+  translation $X $Y $Z
+  rotation 0 1 0 0
+  children [
+    GPS {
+    }
+    Solid {
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 1 0 0
+            metalness 0
+          }
+          geometry Sphere {
+            radius 0.05
+          }
+        }
+      ]
+    }
+  ]
+  name "target_obj"
+  controller "<extern>"
+  supervisor TRUE
+}

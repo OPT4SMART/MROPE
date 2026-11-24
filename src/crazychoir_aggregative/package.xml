@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>crazychoir_aggregative</name>
+  <version>1.0.0</version>
+  <description>MRoPE: multi-robot safe cooperative strategy via predictive safety filters and ellipse-based constraint compression. Launch files and ROS 2 nodes of the virtual (Webots) and real-world (Crazyflie + Vicon) experiments.</description>
+  <maintainer email="info@opt4smart.eu">Alice Rosetti</maintainer>
+  <license>GPL-3.0-only</license>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+  <depend>crazychoir</depend>
+  <exec_depend>webots_ros2_driver</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
