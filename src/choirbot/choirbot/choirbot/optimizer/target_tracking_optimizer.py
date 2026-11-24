@@ -6,7 +6,7 @@ The local cost of drone i is built with DISROPT functions, with x_sigma = [x_i, 
 * ``k_1`` (gamma_2): ||sigma - target||^2, drives the centroid onto the target;
 * ``k_3`` (gamma_3): ||x_i - p_hat_i||^2, feedback on the current position.
 
-The planner update is the aggregative gradient tracking of ``aggregative_utils``. :class:`AggregativeOptimizerARNoEll` is the variant used by the linear-constraint baseline (M = I).
+The planner update is the aggregative gradient tracking of ``aggregative_utils``. :class:`TargetTrackingAggregativeOptimizerNoEll` is the variant used by the linear-constraint baseline (M = I).
 """
 import numpy as np
 from disropt.functions import Variable, QuadraticForm, AffineForm
@@ -14,10 +14,10 @@ from disropt.agents import Agent
 from threading import Event
 
 from . import AggregativeOptimizer
-from .aggregative_utils import AggregativeProblemAR, AggregativeGradientTrackingAR  
+from .aggregative_utils import TargetTrackingAggregativeProblem, TargetTrackingGradientTracking  
 
 
-class AggregativeOptimizerAR(AggregativeOptimizer):
+class TargetTrackingAggregativeOptimizer(AggregativeOptimizer):
 
     def __init__(self, settings: dict=None, d=0.4, k_1=40.0, k_2=1.0, k_3=0.1):
         super().__init__(settings)
@@ -41,12 +41,12 @@ class AggregativeOptimizerAR(AggregativeOptimizer):
         agg_fn = self._generate_aggregative_fn()
         state = self.guidance.get_state
 
-        problem = AggregativeProblemAR(objective_function=obj, aggregative_function=agg_fn, get_state = state, target=target, intruder=intruder)
+        problem = TargetTrackingAggregativeProblem(objective_function=obj, aggregative_function=agg_fn, get_state = state, target=target, intruder=intruder)
         self.agent.problem = problem
         
         # create algorithm object
         if self.algorithm is None:
-            self.algorithm = AggregativeGradientTrackingAR(agent = self.agent, 
+            self.algorithm = TargetTrackingGradientTracking(agent = self.agent, 
                                                         initial_condition = initial_condition,
                                                         enable_log=self.enable_log)
     
@@ -72,7 +72,7 @@ class AggregativeOptimizerAR(AggregativeOptimizer):
     def get_intruder(self):
         return self.algorithm.get_intruder_list()
     
-class AggregativeOptimizerARNoEll(AggregativeOptimizer):
+class TargetTrackingAggregativeOptimizerNoEll(AggregativeOptimizer):
 
     def __init__(self, settings: dict=None, d=0.4, k_1=40.0, k_2=1.0, k_3=0.1):
         super().__init__(settings)
@@ -96,7 +96,7 @@ class AggregativeOptimizerARNoEll(AggregativeOptimizer):
         agg_fn = self._generate_aggregative_fn()
         state = self.guidance.get_state
 
-        problem = AggregativeProblemAR(
+        problem = TargetTrackingAggregativeProblem(
             objective_function=obj, 
             aggregative_function=agg_fn, 
             get_state=state, 
@@ -107,7 +107,7 @@ class AggregativeOptimizerARNoEll(AggregativeOptimizer):
         self.agent.problem = problem
         
         if self.algorithm is None:
-            self.algorithm = AggregativeGradientTrackingAR(
+            self.algorithm = TargetTrackingGradientTracking(
                 agent=self.agent, 
                 initial_condition=initial_condition,
                 enable_log=self.enable_log

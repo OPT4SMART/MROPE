@@ -6,7 +6,7 @@ from crazychoir_interfaces.msg import FullState
 from trajectory_msgs.msg import JointTrajectory as Trajectory, JointTrajectoryPoint as TrajectoryPoint
 
 from choirbot.guidance.aggregative import AggregativeGuidance
-from choirbot.optimizer import AggregativeOptimizerAR
+from choirbot.optimizer import TargetTrackingAggregativeOptimizer
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 from geometry_msgs.msg import Vector3
@@ -31,7 +31,7 @@ import shutil
 
 
 class AggregativeGuidanceCrazyflie(AggregativeGuidance):
-    def __init__(self, optimizer: AggregativeOptimizerAR, height: float=1.0, freq_reference: float = 100.0, pose_handler: str = None, pose_topic: str = None,
+    def __init__(self, optimizer: TargetTrackingAggregativeOptimizer, height: float=1.0, freq_reference: float = 100.0, pose_handler: str = None, pose_topic: str = None,
                  msg_topic: str='fullstate', msg_type=FullState, seed: int=5, pose_callback: Callable=None,centralized_ell: bool=True):
         super().__init__(optimizer, freq_reference, pose_handler, pose_topic, msg_topic, msg_type, pose_callback)
         

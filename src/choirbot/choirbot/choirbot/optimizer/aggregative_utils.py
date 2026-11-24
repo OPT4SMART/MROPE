@@ -249,7 +249,7 @@ class AggregativeGradientTracking(Algorithm):
         """
         return self.x
     
-class AggregativeProblemAR(AggregativeProblem):
+class TargetTrackingAggregativeProblem(AggregativeProblem):
     def __init__(self, objective_function: AbstractFunction = None,
                 aggregative_function: AbstractFunction = None, get_state: Callable = None, target: np.ndarray = None, intruder: np.ndarray = None, **kwargs):
         super().__init__(objective_function=objective_function, aggregative_function=aggregative_function, **kwargs)
@@ -274,7 +274,7 @@ class AggregativeProblemAR(AggregativeProblem):
         self.get_state = fn
 
 
-class AggregativeGradientTrackingAR(AggregativeGradientTracking):
+class TargetTrackingGradientTracking(AggregativeGradientTracking):
 
     def __init__(self, agent: Agent, initial_condition: np.ndarray, enable_log: bool = False):
         super().__init__(agent, initial_condition, enable_log)

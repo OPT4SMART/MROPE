@@ -1,12 +1,12 @@
 """Distributed aggregative planner node for the linear-constraint baseline.
 
-Identical to ``guidance.py`` but uses :class:`choirbot.optimizer.AggregativeOptimizerARNoEll` (Euclidean distance instead of the ellipse-weighted one) and does not subscribe to the ellipse topic.
+Identical to ``guidance.py`` but uses :class:`choirbot.optimizer.TargetTrackingAggregativeOptimizerNoEll` (Euclidean distance instead of the ellipse-weighted one) and does not subscribe to the ellipse topic.
 """
 import rclpy
 from rclpy.node import Node
 
 from crazychoir.guidance import AggregativeGuidanceCrazyflieNoEll
-from choirbot.optimizer import AggregativeOptimizerARNoEll
+from choirbot.optimizer import TargetTrackingAggregativeOptimizerNoEll
 from crazychoir_interfaces.msg import FullState
 
 
@@ -29,7 +29,7 @@ def main():
         'max_iterations': max_iter,
         'enable_log': False,
     }
-    optimizer = AggregativeOptimizerARNoEll(settings=opt_settings, d=d, k_1=k_1, k_2=k_2, k_3=k_3)
+    optimizer = TargetTrackingAggregativeOptimizerNoEll(settings=opt_settings, d=d, k_1=k_1, k_2=k_2, k_3=k_3)
 
     height = 0.5
     guidance = AggregativeGuidanceCrazyflieNoEll(optimizer, height, freq_reference, 'pubsub', 'odom', 'fullstate_des', FullState)

@@ -6,7 +6,7 @@ from geometry_msgs.msg import Vector3
 from std_msgs.msg import Float64MultiArray, Empty
 
 from choirbot.guidance.aggregative import AggregativeGuidance
-from choirbot.optimizer import AggregativeOptimizerAR
+from choirbot.optimizer import TargetTrackingAggregativeOptimizer
 
 import numpy as np
 from scipy.spatial.transform import Rotation as R
@@ -17,7 +17,7 @@ from typing import Callable
 import shutil
 
 class AggregativeGuidanceCrazyflieNoEll(AggregativeGuidance):
-    def __init__(self, optimizer: AggregativeOptimizerAR, height: float=1.0, freq_reference: float = 100.0, 
+    def __init__(self, optimizer: TargetTrackingAggregativeOptimizer, height: float=1.0, freq_reference: float = 100.0, 
                  pose_handler: str = None, pose_topic: str = None, msg_topic: str='fullstate', 
                  msg_type=FullState, seed: int=5, pose_callback: Callable=None):
         

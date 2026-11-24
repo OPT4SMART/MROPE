@@ -1,12 +1,12 @@
-"""Distributed aggregative planner node (one per drone). Runs the aggregative gradient-tracking update of the planner cost via :class:`choirbot.optimizer.AggregativeOptimizerAR` and publishes the desired position on ``fullstate_des``.
+"""Distributed aggregative planner node (one per drone). Runs the aggregative gradient-tracking update of the planner cost via :class:`choirbot.optimizer.TargetTrackingAggregativeOptimizer` and publishes the desired position on ``fullstate_des``.
 
 Parameters: ``k_dist`` = gamma_1 (distance from the centroid), ``k_target`` = gamma_2 (centroid-target), ``k_feedback`` = gamma_3 (feedback on the current position), ``dist_des`` = d_a, ``stepsize`` = alpha.
 
-Real-experiment variant: the drone pose comes from Vicon (``/vicon/cf<id>/cf<id>``) through the CrazyChoir estimator. ``k_feedback`` is not read here, so gamma_3 takes the default value 0.1 of ``AggregativeOptimizerAR``.
+Real-experiment variant: the drone pose comes from Vicon (``/vicon/cf<id>/cf<id>``) through the CrazyChoir estimator. ``k_feedback`` is not read here, so gamma_3 takes the default value 0.1 of ``TargetTrackingAggregativeOptimizer``.
 """
 import rclpy
 from crazychoir.guidance.aggregative import AggregativeGuidanceCrazyflie
-from choirbot.optimizer import AggregativeOptimizerAR
+from choirbot.optimizer import TargetTrackingAggregativeOptimizer
 from rclpy.node import Node
 
 from crazychoir_interfaces.msg import FullState
@@ -32,7 +32,7 @@ def main():
         'max_iterations': max_iter,
         'enable_log': False,
     }
-    optimizer = AggregativeOptimizerAR(settings=opt_settings,d=d,k_1=k_1,k_2=k_2)
+    optimizer = TargetTrackingAggregativeOptimizer(settings=opt_settings,d=d,k_1=k_1,k_2=k_2)
 
     freq_reference = node.get_parameter('freq_reference').value
     height = 0.5

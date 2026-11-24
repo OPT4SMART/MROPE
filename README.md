@@ -54,7 +54,7 @@ ROS 2 nodes that communicate only with their neighbours.
 
 | Paper | Code |
 |---|---|
-| Distributed aggregative planner (cost and gradient-tracking update) | `src/choirbot/choirbot/choirbot/optimizer/aggregative_optimizerAR.py`, `aggregative_utils.py`; ROS node `src/crazychoir/crazychoir/guidance/aggregative.py` |
+| Distributed aggregative planner (cost and gradient-tracking update) | `src/choirbot/choirbot/choirbot/optimizer/target_tracking_optimizer.py`, `aggregative_utils.py`; ROS node `src/crazychoir/crazychoir/guidance/aggregative.py` |
 | Safe ellipse (maximum-volume inscribed ellipse problem) | `src/choirbot/choirbot/choirbot/optimizer/ellipse_optimizer.py` |
 | Distributed ellipse consensus (constraint consensus and local propagation) | `src/choirbot/choirbot/choirbot/guidance/max_ellipse.py` |
 | Single obstacle-compression node | `src/crazychoir_aggregative/crazychoir_aggregative/aggregative/ellipse.py` (and `ellipse_huge_forest.py`, `aggregative_vicon/ellipse_tb.py`) |
