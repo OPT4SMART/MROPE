@@ -149,7 +149,7 @@ def generate_launch_description():
     dist_des = 0.2
     k_target = 40.0
     k_dist = 1.0
-    k_feedback = 0.3
+    k_feedback = 10.0
 
     duration = 300.0  # seconds
 
