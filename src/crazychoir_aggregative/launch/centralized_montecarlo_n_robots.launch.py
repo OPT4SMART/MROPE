@@ -291,7 +291,7 @@ def generate_launch_description():
     source_filename = os.path.join(package_dir, 'worlds', 'empty_world_PSF.wbt')
     target_filename = os.path.join(package_dir, 'worlds', 'aggregative.wbt')
     generate_webots_world_file(robots, source_filename, target_filename)            
-    webots = WebotsLauncher(world=os.path.join(package_dir, 'worlds', 'aggregative.wbt'), gui=True)
+    webots = WebotsLauncher(world=os.path.join(package_dir, 'worlds', 'aggregative.wbt'), gui=False)
     launch_description.append(webots)
 
     obs = obs.flatten().tolist()
