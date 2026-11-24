@@ -1,4 +1,4 @@
-"""Distributed aggregative planner node (one per drone). Runs the aggregative gradient-tracking update (zdes_agg) with cost (cost_aggregative) via :class:`choirbot.optimizer.AggregativeOptimizerAR` and publishes the desired position on ``fullstate_des``.
+"""Distributed aggregative planner node (one per drone). Runs the aggregative gradient-tracking update of the planner cost via :class:`choirbot.optimizer.AggregativeOptimizerAR` and publishes the desired position on ``fullstate_des``.
 
 Parameters: ``k_dist`` = gamma_1 (distance from the centroid), ``k_target`` = gamma_2 (centroid-target), ``k_feedback`` = gamma_3 (feedback on the current position), ``dist_des`` = d_a, ``stepsize`` = alpha.
 """

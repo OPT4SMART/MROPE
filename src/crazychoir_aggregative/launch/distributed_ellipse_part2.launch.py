@@ -2,7 +2,7 @@
 
 Starts one ``crazychoir_distributed_ellipse_ellipse`` node per drone. Each drone
 knows only a random subset of the 16 trees and runs the active-constraint
-consensus (Algorithm 'constraintcons') with its neighbours on the same
+consensus with its neighbours on the same
 Erdos-Renyi graph (seed 2) used by part 1. Launch it after
 ``distributed_ellipse_part1.launch.py``.
 """

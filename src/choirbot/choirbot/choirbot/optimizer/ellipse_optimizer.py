@@ -1,4 +1,4 @@
-"""Maximum-volume inscribed ellipse used by the distributed compression (problem (ellipsator)).
+"""Maximum-volume inscribed ellipse problem (safe ellipse) used by the distributed obstacle compression.
 
 Given the target position c (used as ellipse centre) and a set of half-spaces a_j^T p <= b_j, it solves
 

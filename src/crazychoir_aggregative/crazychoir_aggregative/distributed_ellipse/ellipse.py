@@ -1,4 +1,4 @@
-"""Distributed obstacle-compression node (one per drone), Algorithms (constraintcons) and (distrellipse).
+"""Distributed obstacle-compression node (one per drone): constraint consensus and distributed safe-ellipse computation.
 
 Each drone only knows a local subset of obstacles (parameter ``obstacles``). At every step it runs the active-constraint consensus with its neighbours on the communication graph (``in_neigh``/``out_neigh``) to compute the safe ellipse at the current target position, then propagates the ellipse along the prediction horizon locally. The logic lives in :class:`choirbot.guidance.EllipseOptimizationGuidance` and :class:`choirbot.optimizer.EllipseOptimizer`.
 """

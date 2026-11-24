@@ -1,7 +1,7 @@
 """Local Predictive Safety Filter (PSF) of MRoPE.
 
 This module implements the per-drone MPC-based safety filter described in
-the "Safety Filter Block" section of the paper (problem (min_prob_psf)).
+the "Safety Filter Block" section of the paper (local PSF problem).
 Each drone ``i`` solves, at every sampling instant, a fixed-size convex
 problem that minimally modifies its desired (possibly unsafe) input while
 enforcing:
@@ -17,7 +17,7 @@ enforcing:
 * input (acceleration) and velocity bounds, eq. (velbound);
 * zero terminal velocity (terminal set).
 
-Mapping between code and paper weights in the cost (predictive:cost):
+Mapping between code and paper weights in the PSF cost:
 
 * ``gamma3`` -> rho_1, weight on ``||u_0 - u_des||^2``;
 * ``gamma2`` -> rho_2, weight on ``sum ||u_k||^2`` over the horizon;
@@ -122,7 +122,7 @@ class PredictiveSafetyFilter(SafetyFilterStrategy):
         self.Mc = cp.Parameter((self.T+1,self.u_dim)) # M c_ell
 
         # ---------------------------------------------------------------
-        # Cost (predictive:cost) and constraints (min_prob_psf)
+        # PSF cost and constraints
         # ---------------------------------------------------------------
         obj = self.gamma3*cp.norm(self.u[:,0] - self.udes,2)**2
         constraints = []

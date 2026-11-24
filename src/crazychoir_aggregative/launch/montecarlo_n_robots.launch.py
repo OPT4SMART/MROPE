@@ -1,4 +1,4 @@
-"""Monte Carlo campaign vs. number of drones, distributed MRoPE (paper Sec. IV-B, figure 'montecarlo_n_agents').
+"""Monte Carlo campaign vs. number of drones, distributed MRoPE (paper Sec. IV-B).
 
 Webots runs headless; obstacles, target path (A* + cubic spline) and initial
 formation are randomized with ``seed``. Driven by ``./montecarlo/run_montecarlo.sh n_robots``

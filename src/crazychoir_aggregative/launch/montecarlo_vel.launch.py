@@ -1,4 +1,4 @@
-"""Monte Carlo campaign vs. target velocity (paper Sec. IV-B, figure 'success_rate').
+"""Monte Carlo campaign vs. target velocity (paper Sec. IV-B, success rate).
 
 N = 5 drones; the target travels the same A*-generated path in ``duration``
 seconds, so a shorter duration means a faster target (the mean velocity is

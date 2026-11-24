@@ -1,4 +1,4 @@
-"""Constraint-compression scalability test, MRoPE side (paper Sec. IV-A, figure 'mean_mpc_time').
+"""Constraint-compression scalability test, MRoPE side (paper Sec. IV-A, PSF solver time vs. number of obstacles).
 
 N = 5 Crazyflies follow a target through a random forest of ``n_obs`` obstacles;
 obstacles are compressed in a single safe ellipse by

@@ -1,12 +1,12 @@
 """Aggregative optimizers of the MRoPE high-level planner (Section 'Distributed Aggregative Planner').
 
-The local cost (cost_aggregative) of drone i is built with DISROPT functions, with x_sigma = [x_i, sigma]:
+The local cost of drone i is built with DISROPT functions, with x_sigma = [x_i, sigma]:
 
 * ``k_2`` (gamma_1): ((sigma - x_i)^T M (sigma - x_i) - d^2)^2, keeps the drone at distance d from the formation centroid sigma (M is the safe-ellipse matrix, so the formation adapts to the ellipse shape);
 * ``k_1`` (gamma_2): ||sigma - target||^2, drives the centroid onto the target;
 * ``k_3`` (gamma_3): ||x_i - p_hat_i||^2, feedback on the current position.
 
-The update (zdes_agg) is the aggregative gradient tracking of ``aggregative_utils``. :class:`AggregativeOptimizerARNoEll` is the variant used by the linear-constraint baseline (M = I).
+The planner update is the aggregative gradient tracking of ``aggregative_utils``. :class:`AggregativeOptimizerARNoEll` is the variant used by the linear-constraint baseline (M = I).
 """
 import numpy as np
 from disropt.functions import Variable, QuadraticForm, AffineForm

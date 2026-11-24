@@ -11,10 +11,10 @@
 #   ./montecarlo/run_montecarlo.sh <campaign> [first_trial] [last_trial]
 #
 # Campaigns:
-#   n_robots     distributed MRoPE, N in {8, 6, 4}, seed = trial index     (Fig. montecarlo_n_agents, red)
-#   centralized  centralized PSF baseline, same N and seeds                (Fig. montecarlo_n_agents, blue)
+#   n_robots     distributed MRoPE, N in {8, 6, 4}, seed = trial index     (Monte Carlo vs. N figure, MRoPE)
+#   centralized  centralized PSF baseline, same N and seeds                (Monte Carlo vs. N figure, centralized)
 #   target_vel   N = 5, target path travelled in {35,...,200} s,
-#                seed = 200 + trial index                                  (Fig. success_rate)
+#                seed = 200 + trial index                                  (success-rate figure)
 #   consensus    distributed ellipse consensus only, N = 5, seed = trial   (Table I)
 #
 # Defaults: trials 0..49. Results are written in montecarlo/results/<campaign>/<timestamp>/.

@@ -1,6 +1,6 @@
 """Obstacle-compression node (single node, Section 'Obstacle Compression Node').
 
-Used by the Monte Carlo campaigns (``montecarlo_n_robots`` and ``montecarlo_vel``). At every step it reads the target trajectory over the horizon (an A*-generated path smoothed by a cubic spline, passed by the launch file), solves problem (ellipsator) for each predicted target position and publishes the safe-ellipse sequence (``ellipse_traj``, ``c_ell_traj``), the predicted target trajectory (``target_traj``) and the current target position (``target``).
+Used by the Monte Carlo campaigns (``montecarlo_n_robots`` and ``montecarlo_vel``). At every step it reads the target trajectory over the horizon (an A*-generated path smoothed by a cubic spline, passed by the launch file), solves the maximum-volume inscribed ellipse problem for each predicted target position and publishes the safe-ellipse sequence (``ellipse_traj``, ``c_ell_traj``), the predicted target trajectory (``target_traj``) and the current target position (``target``).
 """
 from rclpy.node import Node
 import rclpy

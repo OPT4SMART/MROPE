@@ -1,6 +1,6 @@
 """Obstacle-compression node for the real-world experiment (single node).
 
-Reads the TurtleBot pose from Vicon, publishes its reference trajectory (``tb_target/position``), the predicted target trajectory (``target_traj``), the target position (``target``) and the safe-ellipse sequence (``ellipse_traj``, ``c_ell_traj``) computed with problem (ellipsator) around the physical obstacles.
+Reads the TurtleBot pose from Vicon, publishes its reference trajectory (``tb_target/position``), the predicted target trajectory (``target_traj``), the target position (``target``) and the safe-ellipse sequence (``ellipse_traj``, ``c_ell_traj``) computed with the maximum-volume inscribed ellipse problem around the physical obstacles.
 """
 from rclpy.node import Node
 import rclpy

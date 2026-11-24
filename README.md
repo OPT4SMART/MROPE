@@ -54,11 +54,11 @@ ROS 2 nodes that communicate only with their neighbours.
 
 | Paper | Code |
 |---|---|
-| Aggregative planner, cost (cost_aggregative) and update (zdes_agg) | `src/choirbot/choirbot/choirbot/optimizer/aggregative_optimizerAR.py`, `aggregative_utils.py`; ROS node `src/crazychoir/crazychoir/guidance/aggregative.py` |
-| Safe ellipse, problem (ellipsator) | `src/choirbot/choirbot/choirbot/optimizer/ellipse_optimizer.py` |
-| Distributed ellipse consensus, Algorithms (constraintcons) and (distrellipse) | `src/choirbot/choirbot/choirbot/guidance/max_ellipse.py` |
+| Distributed aggregative planner (cost and gradient-tracking update) | `src/choirbot/choirbot/choirbot/optimizer/aggregative_optimizerAR.py`, `aggregative_utils.py`; ROS node `src/crazychoir/crazychoir/guidance/aggregative.py` |
+| Safe ellipse (maximum-volume inscribed ellipse problem) | `src/choirbot/choirbot/choirbot/optimizer/ellipse_optimizer.py` |
+| Distributed ellipse consensus (constraint consensus and local propagation) | `src/choirbot/choirbot/choirbot/guidance/max_ellipse.py` |
 | Single obstacle-compression node | `src/crazychoir_aggregative/crazychoir_aggregative/aggregative/ellipse.py` (and `ellipse_huge_forest.py`, `aggregative_vicon/ellipse_tb.py`) |
-| Local PSF, problem (min_prob_psf) | `src/choirbot/choirbot/choirbot/collision/safety_filters/PSF.py`; ROS wrapper `.../collision/double_integrator_ca_PSF.py` |
+| Local Predictive Safety Filter (MPC problem) | `src/choirbot/choirbot/choirbot/collision/safety_filters/PSF.py`; ROS wrapper `.../collision/double_integrator_ca_PSF.py` |
 | Centralized PSF baseline | `.../safety_filters/PSF_centr.py`, `.../collision/centralized_ca_psf.py` |
 | Linear-constraint (no compression) baseline | `.../safety_filters/PSF_no_ell.py`, `.../collision/no_ell_ca_psf.py` |
 

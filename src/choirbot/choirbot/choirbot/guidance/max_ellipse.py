@@ -1,9 +1,9 @@
-"""Distributed ellipse consensus (Algorithms (constraintcons) and (distrellipse) of the paper).
+"""Distributed ellipse consensus (constraint-consensus and distributed safe-ellipse algorithms of the paper).
 
 :class:`EllipseOptimizationGuidance` is the ROS 2 node run by each drone; :class:`EllipseOptimizationThread` implements one compression step:
 
-* Phase 1 - constraint consensus at the current target position: for N rounds, each drone solves (ellipsator) with its local hyperplanes plus the ones received so far, extracts the active constraints and exchanges them with its neighbours. The number of rounds after which the set stopped changing and the Phase-1 time are logged to ``consensus_metrics_agent_<id>.csv`` (Table 'Convergence and Computational Performance', 50-run Monte Carlo).
-* Phase 2 - local propagation: the final active set is re-centred on the predicted target positions and (ellipsator) is solved locally for the rest of the horizon.
+* Phase 1 - constraint consensus at the current target position: for N rounds, each drone solves the maximum-volume inscribed ellipse problem with its local hyperplanes plus the ones received so far, extracts the active constraints and exchanges them with its neighbours. The number of rounds after which the set stopped changing and the Phase-1 time are logged to ``consensus_metrics_agent_<id>.csv`` (Table 'Convergence and Computational Performance', 50-run Monte Carlo).
+* Phase 2 - local propagation: the final active set is re-centred on the predicted target positions and the maximum-volume inscribed ellipse problem is solved locally for the rest of the horizon.
 
 The resulting matrices B (one per step) are published on ``ellipse_traj``.
 """
@@ -33,7 +33,7 @@ class EllipseOptimizationThread(OptimizationThread):
         B_matrices = np.zeros((Horizon, 2, 2))
         
         # ---------------------------------------------------------
-        # PHASE 1: CONSTRAINT CONSENSUS (Algorithm constraintcons)
+        # PHASE 1: CONSTRAINT CONSENSUS
         # ---------------------------------------------------------
         c_current = target_traj[1] 
         
