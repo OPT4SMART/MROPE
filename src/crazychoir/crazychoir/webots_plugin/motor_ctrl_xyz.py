@@ -39,12 +39,13 @@ class MotorCtrlXYZ(MotorCtrl):
         duration = float(setpoint.time_from_start.sec + setpoint.time_from_start.nanosec*1e-9)
         self.setpoint_start_time = float(self.robot.getTime())
         relative = False
+        linear = False
         current_eval = cffirmware.traj_eval_zero()
         current_eval.pos = cffirmware.mkvec(self.current_pose.position[0],self.current_pose.position[1],self.current_pose.position[2])
 
         string = "Received setpoint: curr_pos = {}\tpos = {}\tyaw = {}\tduration = {}\tinit = {}".format(current_eval.pos,position, yaw, duration, self.setpoint_start_time)
-        #  planner *p, const struct traj_eval *curr_eval, bool relative, struct vec take_off_pos, float take_off_yaw, float duration, float t)
-        cffirmware.plan_go_to_from(self.cf_planner, current_eval, relative, position, yaw, duration, self.setpoint_start_time)
+        #  planner *p, const struct traj_eval *curr_eval, bool relative, bool linear, struct vec hover_pos, float hover_yaw, float duration, float t)
+        cffirmware.plan_go_to_from(self.cf_planner, current_eval, relative, linear, position, yaw, duration, self.setpoint_start_time)
 
     
     def step(self):
