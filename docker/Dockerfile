@@ -106,17 +106,9 @@ RUN make bindings_python
 
 ##########################################################
 # Solves bugs related to PyQt5
-# RUN pip uninstall -y PyQt5
-# RUN pip install --force-reinstall --no-deps PyQt5
+RUN pip install --ignore-installed --no-deps PyQt5
 ##########################################################
 
-# ##########################################################
-# # Solves proxy issues
-# USER root
-# ENV HTTP_PROXY=http://192.168.1.254:3128
-# ENV HTTPS_PROXY=$HTTP_PROXY
-# RUN echo 'Acquire::http::Proxy "http://192.168.1.254:3128/";' >> /etc/apt/apt.conf
-###########################################################
 
 RUN apt update -qq && \
     apt install -yq ros-${ROS_DISTRO}-plotjuggler-ros \
@@ -128,7 +120,9 @@ USER root
 WORKDIR /home/${DEV_NAME}/
 RUN git clone https://github.com/OPT4SMART/ros2-vicon-receiver.git && \
     cd /home/${DEV_NAME}/ros2-vicon-receiver/ && \
-    ./install_libs.sh 
+    git checkout fd9f13e && \
+    chmod +x install_libs.sh && \
+    ./install_libs.sh
 RUN sudo rm -rf /home/${DEV_NAME}/ros2-vicon-receiver             
 
 ##########################################################
