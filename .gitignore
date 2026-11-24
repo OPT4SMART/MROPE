@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# colcon / ROS 2 build artifacts
+build/
+install/
+log/
+
+# third-party packages imported with `vcs import src < dependencies.repos`
+src/webots_ros2/
+src/ros2-vicon-receiver/
+
+# Webots world generated at launch time
+src/crazychoir_aggregative/worlds/aggregative.wbt
+src/crazychoir_aggregative/worlds/.*.wbproj
+
+# experiment outputs
+src/crazychoir_aggregative/data/
+montecarlo/results/
+montecarlo/centralized/
+
+# editors
+.vscode/
+.idea/
