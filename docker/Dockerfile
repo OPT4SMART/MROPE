@@ -92,9 +92,12 @@ RUN pip3 install --upgrade pip && \
 # Clone Crazyflie firmware
 USER root
 WORKDIR /home/${DEV_NAME}/
-RUN git clone --recursive https://github.com/bitcraze/crazyflie-firmware.git
+# Pinned to the commit used for the paper experiments (2025.02-25-g7c6c6b0f, 26 May 2025)
+ARG CF_FIRMWARE_COMMIT=7c6c6b0f87bcc5f75b9395dfabed699fb9ebe16f
+RUN git clone https://github.com/bitcraze/crazyflie-firmware.git
 WORKDIR /home/${DEV_NAME}/crazyflie-firmware/
-RUN git submodule init && git submodule update
+RUN git checkout ${CF_FIRMWARE_COMMIT} && \
+    git submodule update --init --recursive
 
 # Build the bindings
 RUN make cf2_defconfig 
