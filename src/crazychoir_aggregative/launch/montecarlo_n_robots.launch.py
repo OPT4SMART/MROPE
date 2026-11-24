@@ -149,6 +149,7 @@ def generate_launch_description():
     dist_des = 0.2
     k_target = 40.0
     k_dist = 1.0
+    k_feedback = 0.3
 
     duration = 300.0  # seconds
 
@@ -370,6 +371,7 @@ def generate_launch_description():
                 'dist_des': dist_des,
                 'k_target': k_target,
                 'k_dist': k_dist,
+                'k_feedback': k_feedback,
                 }]))
         
         # simple guidance (takeoff and landing)
